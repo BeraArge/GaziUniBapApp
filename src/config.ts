@@ -6,3 +6,6 @@
  * Backend'in portu farklıysa burayı güncelleyin (ASP.NET HTTP varsayılanı 5000).
  */
 export const API_URL = 'https://guvensim.com';
+
+// Backend ekibi ile doğrulanacak varsayılan endpoint.
+export const DELETE_ACCOUNT_PATH = '/api/user/delete-profile';

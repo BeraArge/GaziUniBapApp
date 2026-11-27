@@ -39,20 +39,39 @@ export const login = createAsyncThunk(
     try {
       const state = getState() as {auth: AuthState};
       const deviceToken = state.auth.deviceToken;
-      console.log('Attempting login with payload:', payload, 'and deviceToken:', deviceToken);
       const response = await axios.post(`${API_URL}/api/auth/Login`, {
         ogrenciNo: payload.ogrenciNo,
         password: payload.password,
         deviceToken: deviceToken ?? '',
-      });
-      console.log('login response:', response.data);
-      return response.data;
-    } catch (error: any) {
-      if (error?.response?.data) {
-        return error.response.data;
+      }, {timeout: 20000});
+      const body = response.data;
+      if (body?.isSuccess !== true) {
+        return rejectWithValue(
+          typeof body?.message === 'string' && body.message.trim()
+            ? body.message : 'Giriş işlemi sunucu tarafından onaylanmadı.',
+        );
       }
-      const message = error?.message || 'Giriş yapılırken bir hata oluştu';
-      return rejectWithValue(message);
+      const token = body.data?.accessToken?.token ?? body.data?.token ?? body.token;
+      if (typeof token !== 'string' || !token.trim()) {
+        return rejectWithValue('Sunucudan geçerli oturum bilgisi alınamadı.');
+      }
+      return body;
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const data = error?.response?.data;
+      if (status >= 500) {
+        return rejectWithValue(`Sunucu hatası (${status}). Lütfen daha sonra tekrar deneyin.`);
+      }
+      if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
+        return rejectWithValue('Sunucu yanıt vermedi. Lütfen tekrar deneyin.');
+      }
+      const validation = data?.errors && typeof data.errors === 'object'
+        ? Object.values(data.errors).flat().filter(x => typeof x === 'string').join('\n')
+        : '';
+      return rejectWithValue(validation ||
+        (typeof data?.message === 'string' && data.message.trim() ? data.message : '') ||
+        (status === 401 ? 'Öğrenci numarası veya şifre hatalı.' :
+          status ? `Giriş başarısız (${status}).` : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.'));
     }
   },
 );
@@ -61,7 +80,6 @@ export const register = createAsyncThunk(
   'auth/register',
   async (payload: RegisterPayload, {rejectWithValue}) => {
     try {
-      console.log('Attempting registration with payload:', payload);  
       const response = await axios.post(`${API_URL}/api/user/Add`, {
         UserName: payload.UserName,
         Name: payload.Name,
@@ -71,13 +89,27 @@ export const register = createAsyncThunk(
         Password: payload.Password,
         PasswordRepeat: payload.PasswordRepeat,
       });
-      console.log('register response:', response.data);
+      if (response.data?.isSuccess !== true) {
+        return rejectWithValue(
+          typeof response.data?.message === 'string' && response.data.message.trim()
+            ? response.data.message
+            : 'Kayıt işlemi sunucu tarafından onaylanmadı.',
+        );
+      }
       return response.data;
     } catch (error: any) {
-      if (error?.response?.data) {
-        return error.response.data;
+      const status = error?.response?.status;
+      const data = error?.response?.data;
+      if (status >= 500) {
+        return rejectWithValue(`Sunucu hatası (${status}). Lütfen daha sonra tekrar deneyin.`);
       }
-      const message = error?.message || 'Kayıt olurken bir hata oluştu';
+      const validation = data?.errors && typeof data.errors === 'object'
+        ? Object.values(data.errors).flat().filter(x => typeof x === 'string').join('\n')
+        : '';
+      const message = validation ||
+        (typeof data?.message === 'string' ? data.message : '') ||
+        (typeof data?.title === 'string' ? data.title : '') ||
+        (status ? `Kayıt başarısız (${status}).` : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
       return rejectWithValue(message);
     }
   },
@@ -138,7 +170,7 @@ const authSlice = createSlice({
       })
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.isSuccess !== false) {
+        if (action.payload.isSuccess === true) {
           const data = action.payload.data;
           state.user = data;
           // Token'ı set et -> RootNavigator otomatik olarak uygulama içine geçer.
@@ -153,6 +185,8 @@ const authSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
+        state.user = null;
+        state.token = null;
         state.error = action.payload || 'Giriş başarısız';
       })
 
@@ -160,19 +194,9 @@ const authSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(register.fulfilled, (state, action) => {
+      .addCase(register.fulfilled, state => {
         state.loading = false;
-        if (action.payload.isSuccess !== false) {
-          const data = action.payload.data;
-          state.user = data;
-          state.token =
-            data?.accessToken?.token ?? data?.token ?? action.payload.token ?? null;
-          state.error = null;
-        } else {
-          state.user = null;
-          state.token = null;
-          state.error = action.payload.message || 'Kayıt başarısız';
-        }
+        state.error = null;
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;

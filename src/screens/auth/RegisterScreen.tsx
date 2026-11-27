@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Alert, Image, StyleSheet, Text, View} from 'react-native';
 import Button from '../../components/ui/Button';
 import ScreenContainer from '../../components/ui/ScreenContainer';
@@ -10,7 +10,7 @@ import {AuthScreenProps} from '../../navigation/types';
 export default function RegisterScreen({
   navigation,
 }: AuthScreenProps<'Register'>) {
-  const {register, loading, error} = useAuth();
+  const {register, loading} = useAuth();
   const [userName, setUserName] = useState('');
   const [name, setName] = useState('');
   const [surname, setSurname] = useState('');
@@ -18,12 +18,6 @@ export default function RegisterScreen({
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-
-  useEffect(() => {
-    if (error) {
-      Alert.alert('Kayıt başarısız', String(error));
-    }
-  }, [error]);
 
   const onSubmit = async () => {
     if (
@@ -56,13 +50,25 @@ export default function RegisterScreen({
       PasswordRepeat: confirm,
     });
 
-    // Başarılı kayıt (ağ hatası yok ve isSuccess !== false) -> Giriş ekranına dön.
     if (
       result?.meta?.requestStatus === 'fulfilled' &&
-      result.payload?.isSuccess !== false
+      result.payload?.isSuccess === true
     ) {
-      Alert.alert('Kayıt başarılı', 'Artık öğrenci numaranızla giriş yapabilirsiniz.');
-      navigation.navigate('Login');
+      Alert.alert(
+        'Kayıt başarılı',
+        typeof result.payload?.message === 'string' && result.payload.message.trim()
+          ? result.payload.message
+          : 'Artık öğrenci numaranızla giriş yapabilirsiniz.',
+        [{text: 'Tamam', onPress: () => navigation.navigate('Login')}],
+        {cancelable: false},
+      );
+    } else {
+      Alert.alert(
+        'Kayıt başarısız',
+        typeof result?.payload === 'string'
+          ? result.payload
+          : 'Kayıt işlemi tamamlanamadı. Lütfen tekrar deneyin.',
+      );
     }
   };
 

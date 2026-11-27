@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Alert, Image, StyleSheet, Text, View} from 'react-native';
 import Button from '../../components/ui/Button';
 import ScreenContainer from '../../components/ui/ScreenContainer';
@@ -8,24 +8,21 @@ import {colors, spacing} from '../../theme/colors';
 import {AuthScreenProps} from '../../navigation/types';
 
 export default function LoginScreen({navigation}: AuthScreenProps<'Login'>) {
-  const {login, loading, error} = useAuth();
+  const {login, loading} = useAuth();
   const [studentNo, setStudentNo] = useState('');
   const [password, setPassword] = useState('');
 
-  // Hata state'e düştüğünde kullanıcıya göster. Başarıda token set olur ve
-  // RootNavigator otomatik olarak ana akışa geçer.
-  useEffect(() => {
-    if (error) {
-      Alert.alert('Giriş başarısız', String(error));
-    }
-  }, [error]);
-
-  const onSubmit = () => {
+  const onSubmit = async () => {
+    if (loading) return;
     if (!studentNo.trim() || !password) {
       Alert.alert('Eksik bilgi', 'Lütfen öğrenci numaranızı ve şifrenizi girin.');
       return;
     }
-    login({ogrenciNo: studentNo, password});
+    const result = await login({ogrenciNo: studentNo.trim(), password});
+    if (result.meta.requestStatus === 'rejected') {
+      Alert.alert('Giriş başarısız',
+        typeof result.payload === 'string' ? result.payload : 'Giriş yapılırken bir hata oluştu.');
+    }
   };
 
   return (
