@@ -1,7 +1,6 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
-import DeleteAccountButton from '../components/ui/DeleteAccountButton';
+import {Pressable, Text} from 'react-native';
 import {useAuth} from '../store/useAuth';
 import BreakScreen from '../screens/BreakScreen';
 import DebriefingScreen from '../screens/DebriefingScreen';
@@ -36,7 +35,7 @@ export default function MainStack() {
         component={PreBriefingScreen}
         options={{
           title: 'Ön Bilgilendirme',
-          headerRight: () => <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}><DeleteAccountButton /><LogoutButton /></View>,
+          headerRight: () => <LogoutButton />,
         }}
       />
       <Stack.Screen
@@ -47,17 +46,17 @@ export default function MainStack() {
       <Stack.Screen
         name="Result"
         component={ResultScreen}
-        options={{title: 'Sonuç', headerBackVisible: false, headerRight: () => <DeleteAccountButton />}}
+        options={{title: 'Sonuç', headerBackVisible: false}}
       />
       <Stack.Screen
         name="Debriefing"
         component={DebriefingScreen}
-        options={{title: 'Çözümleme Oturumu', headerRight: () => <DeleteAccountButton />}}
+        options={{title: 'Çözümleme Oturumu'}}
       />
       <Stack.Screen
         name="Break"
         component={BreakScreen}
-        options={{title: 'Ara', headerBackVisible: false, headerRight: () => <DeleteAccountButton />}}
+        options={{title: 'Ara', headerBackVisible: false}}
       />
     </Stack.Navigator>
   );
