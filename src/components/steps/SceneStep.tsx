@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Video from 'react-native-video';
+import ZoomableVideo from '../ui/ZoomableVideo';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   AnswerRecord,
@@ -173,11 +173,10 @@ export default function SceneStep({
       <View style={styles.root}>
         {/* Video katmanı (varsa). Soru fazında duraklatılmış arka planda kalır. */}
         {hasVideo && (
-          <Video
-            source={{ uri: step.videoUrl! }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="contain"
-            controls={phase === 'video'}
+          <ZoomableVideo
+            key={`${step.id}:${step.videoUrl}`}
+            uri={step.videoUrl!}
+            controlsEnabled={phase === 'video' && !waitingForNext}
             paused={phase !== 'video' || waitingForNext}
             onEnd={handleVideoEnd}
           />

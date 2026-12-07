@@ -79,7 +79,6 @@ export default function PreBriefingScreen({
           {user?.adSoyad || user?.fullName ? `, ${user.adSoyad ?? user.fullName}` : ''}{' '}
           👋
         </Text>
-        <Text style={styles.caseTitle}>{demoCase.title}</Text>
       </View>
 
       <Card>

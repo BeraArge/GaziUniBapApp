@@ -40,12 +40,8 @@ export const demoCase: Case = {
         gender: 'Kadın',
       },
       body:
-        '“Merhaba ben Merve Hemşire. Genel Cerrahi Servisi’nde servis hemşiresi olarak ' +
-        'çalışıyorum. 24 saatlik nöbetimi ve bakım ve tedavi sürecinden sorumlu olduğum ' +
-        'hastaları az önce devraldım. Şimdi sizlere, Ayşe Gündüz isimli hastamın bilgilerini ' +
-        'aktaracağım.”\n\n' +
         'Hastanın Öyküsü:\n' +
-        'Ayşe Gündüz, 48 yaşında, ilkokul mezunu ve ev hanımıdır. Boyu 156 cm, kilosu 78 kg’dır. ' +
+        'Ayşe Gündüz, 48 yaşında, lise mezunu ve ev hanımıdır. Boyu 156 cm, kilosu 78 kg’dır. ' +
         'Beden Kitle İndeksi (BKİ) 32 olup, birinci derece obez sınıfında yer almaktadır. ' +
         'Hastanın bilinen alerjisi bulunmamaktadır. Sigara ve alkol kullanımı yoktur. ' +
         'Bulaşıcı hastalığı bulunmamaktadır. Ayşe Gündüz’ün 10 yıllık Tip 2 diyabet ve ' +
@@ -79,7 +75,7 @@ export const demoCase: Case = {
         ['Lantus (Bazal etkili insülin analoğu)', '10 Ünite', '1 x 1', 'Subkutan', 'Gece yatmadan önce (23:00)', 'Diyabetes mellitus / Bazal glisemik kontrol'],
         ['Novarapid (Hızlı etkili insülin analoğu)', 'Kan şekeri düzeyine göre', '3 x 1', 'Subkutan', 'Yemeklerden önce', 'Diyabetes mellitus/ Glisemik kontrol (öğün öncesi/düzeltme)'],
         ['Delix (Ramipril) Tablet', '2.5 mg', '2 x 1', 'Oral', '12:00- 00:00', 'Hipertansiyon tedavisi'],
-        ['Eritrosit Süspansiyonu', '1 ünite', '1 x 1', 'IV transfüzyon', '08:45', 'Hb< 7 g/dL olması ve preoperatif dönem bulunması'],
+        ['Eritrosit Süspansiyonu', '1 ünite', '1 x 1', 'IV transfüzyon', '08:45', 'Hb< 7 g/dL olması ve preoperatif dönemde bulunması'],
         ['Tekosit (Teikoplanin) Flakon', '400 mg', '1 x 1', 'IV infüzyon', '10:00', 'Osteomyelit tedavisi'],
         ['Cipro (Ciprofloxacin)', '750 mg', '2 x 1', 'Oral', '06:00-18:00', 'Osteomyelit tedavisi'],
         ['Parol (Parasetamol) Flakon', '1000 mg/100ml', '2 x 1', 'IV infüzyon', '14:00-02:00', 'Semptomatik ağrı tedavisi'],
@@ -94,19 +90,19 @@ export const demoCase: Case = {
       title: 'Yaşamsal Bulgular',
       columns: ['Zaman', 'Kan Basıncı', 'Nabız', 'Solunum', 'Vücut Sıcaklığı', 'Ağrı (Tek Boyutlu Sayısal Ağrı Şiddeti Ölçeği ile) (0-10)'],
       rows: [
-        ['05.05.2026 08:45', '126/86 mmHg', '94/dk', '22/dk', '36,8o C', '0'],
-        ['05.05.2026 09:00', '128/82 mmHg', '88/dk', '20/dk', '36,4o C', '0'],
-        ['05.05.2026 09:15', '130/84 mmHg', '86/dk', '20/dk', '36,6 o C', '0'],
-        ['05.05.2026 09:30', '150/95 mmHg', '104/dk', '24/dk', '38,6o C', '2'],
-        ['05.05.2026 09:45', '124/76 mmHg', '100/dk', '22/dk', '36,5o C', '3'],
-        ['05.05.2026 10:15', '125/87 mmHg', '96/dk', '22/dk', '36,8o C', '2'],
-        ['05.05.2026 10:45', '126/80 mmHg', '88/dk', '20/dk', '36,4o C', '1'],
-        ['05.05.2026 12:00', '150/95 mmHg', '94/dk', '18/dk', '36,4 o C', '2'],
-        ['05.05.2026 18:00', '128/84 mmHg', '86/dk', '18/dk', '36,6 o C', '0'],
-        ['05.05.2026  21:30', '120/80 mmHg', '80/dk', '20/dk', '36,6 o C', '3'],
-        ['06.05.2026 00:00', '110/70 mmHg', '68/dk', '18/dk', '36,4 o C', '0'],
-        ['06.05.2026 (06:00 operasyon sabahı)', '115/60 mmHg', '76/dk', '23/dk', '36 o C', '0'],
-      ],
+    ['05.05.2026 08:45', '126/86 mmHg', '94/dk', '22/dk', '36,8 °C', '0'],
+    ['05.05.2026 09:00', '128/82 mmHg', '88/dk', '20/dk', '36,4 °C', '0'],
+    ['05.05.2026 09:15', '130/84 mmHg', '86/dk', '20/dk', '36,6 °C', '0'],
+    ['05.05.2026 09:30', '150/95 mmHg', '104/dk', '24/dk', '38,6 °C', '2'],
+    ['05.05.2026 09:45', '124/76 mmHg', '100/dk', '22/dk', '36,5 °C', '3'],
+    ['05.05.2026 10:15', '125/87 mmHg', '96/dk', '22/dk', '36,8 °C', '2'],
+    ['05.05.2026 10:45', '126/80 mmHg', '88/dk', '20/dk', '36,4 °C', '1'],
+    ['05.05.2026 12:00', '150/95 mmHg', '94/dk', '18/dk', '36,4 °C', '2'],
+    ['05.05.2026 18:00', '128/84 mmHg', '86/dk', '18/dk', '36,6 °C', '0'],
+    ['05.05.2026 21:30', '120/80 mmHg', '80/dk', '20/dk', '36,6 °C', '3'],
+    ['06.05.2026 00:00', '110/70 mmHg', '68/dk', '18/dk', '36,4 °C', '0'],
+    ['06.05.2026 (06:00 operasyon sabahı)', '115/60 mmHg', '76/dk', '23/dk', '36 °C', '0'],
+],
       note: 'Ağrı: Tek Boyutlu Sayısal Ağrı Şiddeti Ölçeği (0-10) ile değerlendirilmiştir.',
     },
 
@@ -163,18 +159,7 @@ export const demoCase: Case = {
         'MORSE Düşme Riski Ölçeği ile yapılan değerlendirmede hastanın ölçek toplam puanı ' +
         '60 olup, risk düzeyi yüksektir.',
     },
-
-    // 7) Ağrı Değerlendirmesi
-    {
-      type: 'text',
-      title: 'Ağrı Değerlendirmesi',
-      body:
-        '0–10 arasında değerlendirilen Sayısal Derecelendirme Ölçeği’ne göre hastanın sol ' +
-        'ayağında 5 düzeyinde (orta şiddette) ağrı olduğu belirlenmiş; ağrının zonklayıcı ve ' +
-        'yanıcı karakterde olduğu saptanmıştır.',
-    },
-
-    // 8) Diyabetik Ayak Yara Sınıflandırması
+    // 7) Diyabetik Ayak Yara Sınıflandırması
     {
       type: 'text',
       title: 'Diyabetik Ayak Yara Sınıflandırması',
