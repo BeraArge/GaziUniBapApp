@@ -145,7 +145,7 @@ export default function QuestionStep({ step, onAnswered }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   label: {
     fontSize: 13,
@@ -154,10 +154,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   prompt: {
-    fontSize: 19,
+    fontSize: 17,
     fontWeight: '700',
     color: colors.text,
-    lineHeight: 26,
+    lineHeight: 23,
   },
   options: {
     gap: spacing.sm,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
-    paddingVertical: spacing.md,
+    paddingVertical: 12,
     paddingHorizontal: spacing.md,
   },
   correctOption: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     opacity: 0.55,
   },
   optionText: {
-    fontSize: 16,
+    fontSize: 15,
     color: colors.text,
     flex: 1,
     fontWeight: '500',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
   },
   feedbackTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
     marginBottom: spacing.xs,
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.text,
     backgroundColor: colors.surface,
   },

@@ -6,7 +6,7 @@ import {
   AnswerRecord,
   QuestionStep as QuestionStepType,
 } from '../../types/simulation';
-import { colors, radius, spacing } from '../../theme/colors';
+import { colors, spacing } from '../../theme/colors';
 import Button from '../ui/Button';
 import QuestionStep from './QuestionStep';
 import NotificationStep from './NotificationStep';
@@ -24,8 +24,8 @@ type Props = {
 /**
  * Soru adımının tam ekran sunumu.
  *  - Video varsa önce tam ekran oynar; bittiğinde (onEnd) soru fazına geçilir.
- *  - Soru, video son karede duraklamış arka plan üzerine modal kart olarak gelir.
- *  - Video yoksa doğrudan soru fazıyla başlar (düz koyu arka plan).
+ *  - Soru, videoyu örten tam ekran bir panel olarak gelir.
+ *  - Video yoksa doğrudan soru fazıyla başlar.
  */
 export default function SceneStep({
   step,
@@ -218,11 +218,11 @@ export default function SceneStep({
           />
         )}
 
-        {/* SORU FAZI: koyu overlay + alttan modal kart */}
+        {/* SORU FAZI: tam ekran panel */}
         {phase === 'question' && (
           <SafeAreaView
             style={[StyleSheet.absoluteFill, styles.dim]}
-            edges={['bottom']}
+            edges={['top', 'bottom', 'left', 'right']}
           >
             <View style={styles.sheet}>
               <Text style={styles.counter}>
@@ -231,7 +231,8 @@ export default function SceneStep({
               <ScrollView
                 style={styles.sheetScroll}
                 contentContainerStyle={styles.sheetContent}
-                showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
               >
                 <QuestionStep step={step} onAnswered={handleAnswered} />
               </ScrollView>
@@ -258,18 +259,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   dim: {
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    justifyContent: 'flex-end',
+    backgroundColor: colors.background,
   },
   sheet: {
     backgroundColor: colors.background,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    flex: 1,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
-    maxHeight: '88%',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   counter: {
     fontSize: 13,
@@ -278,7 +276,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   sheetScroll: {
-    flexGrow: 0,
+    flex: 1,
   },
   sheetContent: {
     paddingBottom: spacing.sm,

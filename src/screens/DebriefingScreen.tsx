@@ -24,24 +24,18 @@ Araştırma Ekibi.`;
 
 type Phase = {
   asama: string; // API'ye gönderilecek aşama adı
-  label: string;
-  title: string;
   questions: string[];
 };
 
 const PHASES: Phase[] = [
   {
     asama: 'Tanımlama',
-    label: '1. AŞAMA',
-    title: 'Tanımlama Aşaması',
     questions: [
       'İzlediğiniz simülasyon senaryosunda dikkatinizi çeken olay veya durumu kısaca belirtiniz.',
     ],
   },
   {
     asama: 'Reaksiyon',
-    label: '2. AŞAMA',
-    title: 'Reaksiyon Aşaması',
     questions: [
       'Simülasyon senaryosunu izlerken neler hissettiniz?',
     ],
@@ -73,7 +67,7 @@ export default function DebriefingScreen({
     if (soruCevap.some(sc => !sc.cevap)) {
       Alert.alert(
         'Eksik cevap',
-        'Lütfen bu aşamadaki tüm soruları yanıtlayın.',
+        'Lütfen ilgili soruları yanıtlayın.',
       );
       return;
     }
@@ -86,7 +80,7 @@ export default function DebriefingScreen({
 
     if (result?.meta?.requestStatus === 'fulfilled') {
       setSavedPhases(prev => ({...prev, [phaseIndex]: true}));
-      Alert.alert('Kaydedildi', `${phase.title} cevaplarınız kaydedildi.`);
+      Alert.alert('Kaydedildi', 'Cevabınız kaydedildi.');
     } else {
       Alert.alert(
         'Kaydedilemedi',
@@ -114,8 +108,6 @@ export default function DebriefingScreen({
         const busy = submitting && activePhase === phaseIndex;
         return (
           <Card key={phase.asama} style={styles.phaseCard}>
-            <Text style={styles.phaseLabel}>{phase.label}</Text>
-            <Text style={styles.phaseTitle}>{phase.title}</Text>
             {phase.questions.map((q, i) => (
               <View key={i} style={styles.questionBlock}>
                 <Text style={styles.questionText}>
@@ -131,7 +123,7 @@ export default function DebriefingScreen({
               </View>
             ))}
             <Button
-              title={saved ? 'Kaydedildi ✓' : 'Aşamayı Kaydet'}
+              title={saved ? 'Kaydedildi ✓' : 'Cevabı Kaydet'}
               onPress={() => submitPhase(phaseIndex)}
               loading={busy}
               disabled={saved}
@@ -184,17 +176,6 @@ const styles = StyleSheet.create({
   },
   phaseCard: {
     gap: spacing.md,
-  },
-  phaseLabel: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.primary,
-    letterSpacing: 1,
-  },
-  phaseTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
   },
   questionBlock: {
     gap: spacing.xs,
