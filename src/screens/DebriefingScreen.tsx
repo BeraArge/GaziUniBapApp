@@ -1,4 +1,5 @@
-import React, {useState} from 'react';
+import {DEV_TEST_MODE} from '../config';
+import React, {useEffect, useRef, useState} from 'react';
 import {Alert, StyleSheet, Text, View} from 'react-native';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -7,6 +8,7 @@ import TextField from '../components/ui/TextField';
 import {MainScreenProps} from '../navigation/types';
 import {useAppDispatch, useAppSelector} from '../store/hooks';
 import {submitCozumlemeCevap} from '../store/questionsSlice';
+import {readDebriefing, saveDebriefingPhase} from '../services/debriefingProgress';
 import {useAuth} from '../store/useAuth';
 import {colors, spacing} from '../theme/colors';
 
@@ -45,7 +47,10 @@ const PHASES: Phase[] = [
 export default function DebriefingScreen({
   navigation,
 }: MainScreenProps<'Debriefing'>) {
-  const {logout} = useAuth();
+  const {logout, user} = useAuth();
+  const userId = user?.id as number | undefined;
+  const busyRef = useRef(false);
+  const [ready, setReady] = useState(false);
   const dispatch = useAppDispatch();
   const {submitting} = useAppSelector(s => s.questions);
 
@@ -54,10 +59,19 @@ export default function DebriefingScreen({
   const [savedPhases, setSavedPhases] = useState<Record<number, boolean>>({});
   const [activePhase, setActivePhase] = useState<number | null>(null);
 
+  const allSaved = PHASES.every((_, i) => savedPhases[i]);
+  useEffect(() => {
+    if (DEV_TEST_MODE) { setReady(true); return; }
+    let live = true;
+    if (userId != null) readDebriefing(userId).then(v => { if (live) { setSavedPhases(v); setReady(true); } }).catch(() => { if (live) Alert.alert('Hata', 'İlerleme okunamadı. Ekranı tekrar açın.'); });
+    return () => { live = false; };
+  }, [userId]);
+
   const setAnswer = (key: string, value: string) =>
     setAnswers(prev => ({...prev, [key]: value}));
 
   const submitPhase = async (phaseIndex: number) => {
+    if (!ready || busyRef.current || savedPhases[phaseIndex] || userId == null) return;
     const phase = PHASES[phaseIndex];
     const soruCevap = phase.questions.map((soru, i) => ({
       soru,
@@ -72,14 +86,21 @@ export default function DebriefingScreen({
       return;
     }
 
+    if (DEV_TEST_MODE) {
+      setSavedPhases(prev => ({...prev, [phaseIndex]: true}));
+      Alert.alert('Test kaydı', 'Cevap yalnızca ekranda kaydedildi. Sunucuya gönderilmedi.');
+      return;
+    }
+    busyRef.current = true;
     setActivePhase(phaseIndex);
     const result: any = await dispatch(
       submitCozumlemeCevap({asama: phase.asama, soruCevap}),
     );
-    setActivePhase(null);
+
 
     if (result?.meta?.requestStatus === 'fulfilled') {
       setSavedPhases(prev => ({...prev, [phaseIndex]: true}));
+      try { await saveDebriefingPhase(userId, phaseIndex); } catch { Alert.alert('Uyarı', 'Cevap sunucuya kaydedildi ancak cihazdaki ilerleme kaydedilemedi.'); }
       Alert.alert('Kaydedildi', 'Cevabınız kaydedildi.');
     } else {
       Alert.alert(
@@ -87,16 +108,18 @@ export default function DebriefingScreen({
         String(result?.payload ?? 'Bir hata oluştu, lütfen tekrar deneyin.'),
       );
     }
+    setActivePhase(null);
+    busyRef.current = false;
   };
 
   return (
     <ScreenContainer
       contentStyle={styles.content}
-      footer={<Button title="Çıkış Yap" onPress={logout} />}>
+      footer={allSaved && ready ? <Button title="Çıkış Yap" onPress={logout} /> : <Text style={styles.subtitle}>Çıkış yapmak için tüm çözümleme cevaplarını kaydediniz.</Text>}>
       <View style={styles.header}>
         <Text style={styles.emoji}>🤝</Text>
         <Text style={styles.title}>Çözümleme Oturumu</Text>
-        <Text style={styles.subtitle}>Debriefing</Text>
+        <Text style={styles.subtitle}>{DEV_TEST_MODE ? "TEST MODU — kayıt yapılmaz" : "Debriefing"}</Text>
       </View>
 
       <Card>
@@ -118,7 +141,7 @@ export default function DebriefingScreen({
                   onChangeText={t => setAnswer(`${phaseIndex}-${i}`, t)}
                   placeholder="Cevabınızı yazın…"
                   multiline
-                  editable={!saved}
+                  editable={ready && !saved && activePhase === null}
                 />
               </View>
             ))}
@@ -126,7 +149,7 @@ export default function DebriefingScreen({
               title={saved ? 'Kaydedildi ✓' : 'Cevabı Kaydet'}
               onPress={() => submitPhase(phaseIndex)}
               loading={busy}
-              disabled={saved}
+              disabled={!ready || saved || activePhase !== null}
             />
           </Card>
         );
@@ -139,9 +162,9 @@ export default function DebriefingScreen({
       )}
 
       <Button
-        title="Sonuçlara Dön"
+        title={DEV_TEST_MODE ? "Test Menüsüne Dön" : "Sonuçlara Dön"}
         variant="outline"
-        onPress={() => navigation.goBack()}
+        onPress={() => DEV_TEST_MODE ? navigation.navigate("PreBriefing") : navigation.goBack()}
       />
     </ScreenContainer>
   );

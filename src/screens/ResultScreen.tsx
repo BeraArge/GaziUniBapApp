@@ -1,3 +1,4 @@
+import {DEV_TEST_MODE} from '../config';
 import React, {useEffect, useRef} from 'react';
 import {ActivityIndicator, Alert, StyleSheet, Text, View} from 'react-native';
 import Button from '../components/ui/Button';
@@ -5,7 +6,6 @@ import Card from '../components/ui/Card';
 import ScreenContainer from '../components/ui/ScreenContainer';
 import {MainScreenProps} from '../navigation/types';
 import {useAppDispatch, useAppSelector} from '../store/hooks';
-import {useAuth} from '../store/useAuth';
 import {fetchCompetitionHome} from '../store/questionsSlice';
 import {colors, radius, spacing} from '../theme/colors';
 import {LeaderboardEntry} from '../types/simulation';
@@ -22,15 +22,17 @@ export default function ResultScreen({
   route,
 }: MainScreenProps<'Result'>) {
   const dispatch = useAppDispatch();
-  const {logout} = useAuth();
   const note = route.params?.note;
   const {competition, competitionLoading, competitionError} = useAppSelector(
     s => s.questions,
   );
   const notifiedRef = useRef(false);
+  useEffect(() => navigation.addListener('beforeRemove', e => {
+    if (['GO_BACK', 'POP', 'POP_TO_TOP'].includes(e.data.action.type)) e.preventDefault();
+  }), [navigation]);
 
   useEffect(() => {
-    dispatch(fetchCompetitionHome());
+    if (!DEV_TEST_MODE) dispatch(fetchCompetitionHome());
   }, [dispatch]);
 
   // Simülasyon sonu bildirimi (yalnızca gerçekten tamamlanan akışta, bir kez).
@@ -46,7 +48,7 @@ export default function ResultScreen({
     );
   }, [note]);
 
-  if (competitionLoading && !competition) {
+  if (!DEV_TEST_MODE && competitionLoading && !competition) {
     return (
       <ScreenContainer contentStyle={styles.centerContent}>
         <ActivityIndicator color={colors.primary} size="large" />
@@ -55,7 +57,7 @@ export default function ResultScreen({
     );
   }
 
-  if (competitionError && !competition) {
+  if (!DEV_TEST_MODE && competitionError && !competition) {
     return (
       <ScreenContainer
         contentStyle={styles.centerContent}
@@ -71,7 +73,7 @@ export default function ResultScreen({
     );
   }
 
-  const c = competition;
+  const c = DEV_TEST_MODE ? undefined : competition;
   const passed = (c?.successRate ?? 0) >= 60;
   const board = c?.leaderboard?.length ? c.leaderboard : c?.nearbyUsers ?? [];
 
@@ -80,17 +82,7 @@ export default function ResultScreen({
       contentStyle={styles.content}
       footer={
         <View style={styles.footer}>
-          {!note ? (
-            <Button
-              title="Çözümleme Oturumuna Geç"
-              onPress={() => navigation.navigate('Debriefing')}
-            />
-          ) : null}
-          <Button
-            title="Çıkış Yap"
-            variant={note ? 'primary' : 'outline'}
-            onPress={logout}
-          />
+          <Button title="Çözümleme Oturumuna Geç" onPress={() => navigation.navigate('Debriefing')} />
         </View>
       }>
       <View style={styles.center}>

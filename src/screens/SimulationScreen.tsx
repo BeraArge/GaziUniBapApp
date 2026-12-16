@@ -1,5 +1,6 @@
+import {DEV_TEST_MODE} from '../config';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ActivityIndicator, Alert, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Alert, Modal, StyleSheet, Text, View} from 'react-native';
 import SceneStep from '../components/steps/SceneStep';
 import TableStep from '../components/steps/TableStep';
 import TextStep from '../components/steps/TextStep';
@@ -14,7 +15,7 @@ import {getSimulationProgress, saveSimulationProgress} from '../services/simulat
 import {colors, spacing} from '../theme/colors';
 import {AnswerRecord, Step} from '../types/simulation';
 
-export default function SimulationScreen({navigation}: MainScreenProps<'Simulation'>) {
+export default function SimulationScreen({navigation, route}: MainScreenProps<'Simulation'>) {
   const dispatch = useAppDispatch();
   const {items, meta, loading, error} = useAppSelector(s => s.questions);
   const userId = useAppSelector(s => s.auth.user?.id) as number | undefined;
@@ -37,6 +38,11 @@ export default function SimulationScreen({navigation}: MainScreenProps<'Simulati
       if (userId == null) throw new Error('Kullanıcı bilgisi bulunamadı. Tekrar giriş yapınız.');
       // Her girişte backend tamamlanma bilgisi taze okunur; Redux cache kullanılmaz.
       const response = await dispatch(fetchQuestions()).unwrap();
+      if (DEV_TEST_MODE) {
+        setIndex(route.params?.testGlucose ? Math.max(0, demoCase.steps.findIndex(s => s.title === 'Kan Glikoz Düzeyleri')) : 0);
+        setReady(true);
+        return;
+      }
       if (response.meta.simulasyonTamamlandiMi) {
         setBlocked(true);
         return;
@@ -63,7 +69,7 @@ export default function SimulationScreen({navigation}: MainScreenProps<'Simulati
     } catch (e: any) {
       setStartError(typeof e === 'string' ? e : e?.message ?? 'Simülasyon açılamadı.');
     }
-  }, [dispatch, userId, staticCount]);
+  }, [dispatch, userId, staticCount, route.params?.testGlucose]);
 
   useEffect(() => { void initialize(); }, [initialize]);
 
@@ -75,7 +81,20 @@ export default function SimulationScreen({navigation}: MainScreenProps<'Simulati
 
   const advance = () => setIndex(i => i + 1);
 
+  const testAdvance = () => {
+    if (isLast) navigation.replace('Result', {correct: 0, total: 0, note: 'TEST MODU'});
+    else advance();
+  };
+  useEffect(() => {
+    if (!DEV_TEST_MODE || !ready) return;
+    navigation.setOptions({headerRight: () => <Text style={{color: 'white', fontWeight: 'bold'}} onPress={() => Alert.alert('TEST MODU', 'Kayıt yapılmaz.', [
+      {text: 'Adımı / Videoyu Atla', onPress: testAdvance},
+      {text: 'Çözümlemeye Git', onPress: () => navigation.navigate('Debriefing')},
+      {text: 'İptal', style: 'cancel'},
+    ])}>TEST</Text>});
+  }, [navigation, ready, index, isLast]);
   const completeStep = async (answer?: AnswerRecord) => {
+    if (DEV_TEST_MODE) { testAdvance(); return; }
     if (savingRef.current || !step || userId == null) return;
     savingRef.current = true;
     setSaving(true);
@@ -134,6 +153,8 @@ export default function SimulationScreen({navigation}: MainScreenProps<'Simulati
   );
 
   if (step.type === 'question') return (
+    <Modal visible animationType="none" presentationStyle="fullScreen" onRequestClose={() => {}} >
+    <View style={{flex: 1, backgroundColor: '#000'}}>
     <SceneStep
       key={`${step.id}-${index}`}
       step={step}
@@ -143,10 +164,13 @@ export default function SimulationScreen({navigation}: MainScreenProps<'Simulati
       onStepComplete={() => void completeStep()}
       saving={saving}
     />
+    {DEV_TEST_MODE && <Text onPress={() => Alert.alert('TEST MODU', 'Kayıt yapılmaz.', [{text: 'Adımı / Videoyu Atla', onPress: testAdvance}, {text: 'Çözümlemeye Git', onPress: () => navigation.replace('Debriefing')}, {text: 'İptal', style: 'cancel'}])} style={{position: 'absolute', top: 48, right: 12, zIndex: 10, color: 'white', backgroundColor: '#333', padding: 8}}>TEST</Text>}
+    </View>
+    </Modal>
   );
 
   return (
-    <ScreenContainer footer={<>
+    <ScreenContainer key={index} footer={<>
       <View style={styles.progressBar}><View style={[styles.progressFill, {width: `${((index + 1) / steps.length) * 100}%`}]} /></View>
       <Text style={styles.progressText}>Adım {index + 1} / {steps.length}</Text>
       <Button title="İlerle" onPress={() => void completeStep()} disabled={saving} />

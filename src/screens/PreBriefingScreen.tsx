@@ -1,3 +1,4 @@
+import {DEV_TEST_MODE} from '../config';
 import React, {useEffect, useRef} from 'react';
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import Button from '../components/ui/Button';
@@ -44,10 +45,10 @@ export default function PreBriefingScreen({
   // diye reddettiyse) hiç başlatma; mesaj + skor için doğrudan Sonuç'a git.
   const blockedNote = meta.simulasyonTamamlandiMi
     ? 'Simülasyonu daha önce tamamladınız. Tekrar başlayamazsınız.'
-    : error ?? null;
+    : null;
 
   useEffect(() => {
-    if (blockedNote && !redirectedRef.current && navigation.isFocused()) {
+    if (!DEV_TEST_MODE && blockedNote && !redirectedRef.current && navigation.isFocused()) {
       redirectedRef.current = true;
       navigation.replace('Result', {correct: 0, total: 0, note: blockedNote});
     }
@@ -56,6 +57,16 @@ export default function PreBriefingScreen({
   // Sadece sorular yüklenirken / engellenmiş kullanıcı Sonuç'a yönlendirilirken
   // bekle. Ön bilgilendirme isteği ekranı KİLİTLEMEZ: gelene kadar statik metin
   // gösterilir, API yanıtı gelince güncellenir (istek takılırsa ekran donmaz).
+  if (DEV_TEST_MODE) return <ScreenContainer>
+    <Text style={{fontWeight: 'bold', color: colors.danger}}>TEST MODU — kayıt yapılmaz</Text>
+    <Button title="Simülasyonu Test Et" onPress={() => navigation.navigate('Simulation')} />
+    <Button title="Kan Glikoz Düzeylerine Git" onPress={() => navigation.navigate('Simulation', {testGlucose: true})} />
+    <Button title="Sonuç Ekranına Git" onPress={() => navigation.navigate('Result', {correct: 0, total: 0, note: 'TEST MODU'})} />
+    <Button title="Çözümleme Aşamasına Git" onPress={() => navigation.navigate('Debriefing')} />
+  </ScreenContainer>;
+  if (error && !blockedNote) {
+    return <ScreenContainer><Text>{error}</Text><Button title="Tekrar Dene" onPress={() => dispatch(fetchQuestions())} /></ScreenContainer>;
+  }
   if (!loaded || blockedNote) {
     return (
       <ScreenContainer contentStyle={styles.centerContent}>

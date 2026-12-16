@@ -8,7 +8,7 @@ export type AuthStackParamList = {
 
 export type MainStackParamList = {
   PreBriefing: undefined;
-  Simulation: undefined;
+  Simulation: {testGlucose?: boolean} | undefined;
   Result: {correct: number; total: number; note?: string};
   Debriefing: undefined;
   Break: undefined;

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { LayoutChangeEvent, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, LayoutChangeEvent, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Video, { VideoRef } from 'react-native-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ const clock = (v: number) => `${Math.floor(v / 60).toString().padStart(2, '0')}:
 
 export default function ZoomableVideo({ uri, paused, controlsEnabled, onEnd }: Props) {
   const video = useRef<VideoRef>(null);
+  const loadingOpacity = useRef(new Animated.Value(1)).current;
   const [duration, setDuration] = useState(0);
   const [current, setCurrent] = useState(0);
   const [watched, setWatched] = useState(0);
@@ -18,6 +19,11 @@ export default function ZoomableVideo({ uri, paused, controlsEnabled, onEnd }: P
   const [transform, setTransform] = useState<Transform>(initial);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [panelVisible, setPanelVisible] = useState(true);
+  const panelSwipe = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => g.dy > 12 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderRelease: (_, g) => { if (g.dy > 25) setPanelVisible(false); },
+  })).current;
   const maxWatched = useRef(0);
   const pending = useRef<number | null>(null);
   const ended = useRef(false);
@@ -59,7 +65,14 @@ export default function ZoomableVideo({ uri, paused, controlsEnabled, onEnd }: P
       const scale = count === 2 ? previous.base.scale * distance / previous.distance : previous.base.scale;
       update({ scale, x: previous.base.x + x - previous.x, y: previous.base.y + y - previous.y });
     },
-    onPanResponderRelease: () => { gesture.current = null; },
+    onPanResponderRelease: (_, g) => {
+      if (g.numberActiveTouches <= 1 && pose.current.scale === 1) {
+        if (g.dy > 35 && Math.abs(g.dy) > Math.abs(g.dx)) setPanelVisible(false);
+        else if (g.dy < -35 && Math.abs(g.dy) > Math.abs(g.dx)) setPanelVisible(true);
+        else if (Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8) setPanelVisible(v => !v);
+      }
+      gesture.current = null;
+    },
     onPanResponderTerminate: () => { gesture.current = null; },
   })).current;
   const seek = (time: number) => {
@@ -80,6 +93,7 @@ export default function ZoomableVideo({ uri, paused, controlsEnabled, onEnd }: P
             resizeMode="contain" controls={false} viewType={0}
             paused={paused || userPaused || error} rate={1} repeat={false}
             playInBackground={false} playWhenInactive={false} progressUpdateInterval={250}
+            onReadyForDisplay={() => { Animated.timing(loadingOpacity, {toValue: 0, duration: 200, useNativeDriver: true}).start(); }}
             onLoad={data => { setDuration(data.duration); setError(false); }}
             onProgress={data => {
               if (!active.current || pending.current !== null || !Number.isFinite(data.currentTime)) return;
@@ -99,11 +113,17 @@ export default function ZoomableVideo({ uri, paused, controlsEnabled, onEnd }: P
             }}
           />
         </View>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {backgroundColor: '#000', opacity: loadingOpacity, zIndex: 1}]} />
         <View pointerEvents="auto" collapsable={false} style={styles.touchLayer} {...responder.panHandlers} />
       </View>
-      {controlsEnabled && !paused && (
+      {controlsEnabled && !paused && (panelVisible || error) && (
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.panel}>
-          {error ? <Pressable onPress={() => { maxWatched.current = 0; pending.current = null; setWatched(0); setCurrent(0); setDuration(0); setUserPaused(false); setError(false); setRetry(v => v + 1); }}><Text style={styles.text}>Video yüklenemedi. Tekrar dene</Text></Pressable> : <>
+          <View {...panelSwipe.panHandlers}>
+            <Pressable accessibilityLabel="Video kontrollerini gizle" onPress={() => setPanelVisible(false)} style={{alignItems: 'center', paddingVertical: 5}}>
+              <Text style={styles.text}>⌄</Text>
+            </Pressable>
+          </View>
+          {error ? <Pressable onPress={() => { maxWatched.current = 0; pending.current = null; setWatched(0); setCurrent(0); setDuration(0); setUserPaused(false); setError(false); loadingOpacity.stopAnimation(); loadingOpacity.setValue(1); setRetry(v => v + 1); }}><Text style={styles.text}>Video yüklenemedi. Tekrar dene</Text></Pressable> : <>
             <Pressable accessibilityLabel="İzlenen bölümde konum seç" accessibilityRole="adjustable" accessibilityActions={[{name:'increment'}, {name:'decrement'}]} onAccessibilityAction={e => seek(current + (e.nativeEvent.actionName === 'increment' ? 10 : -10))} onLayout={e => { barWidth.current = e.nativeEvent.layout.width; }} onPress={e => { if (barWidth.current > 0) seek(e.nativeEvent.locationX / barWidth.current * duration); }} style={styles.trackHit}>
               <View pointerEvents="none" style={styles.track}>
                 <View style={[styles.watched, { width: `${duration > 0 ? clamp(watched / duration * 100, 0, 100) : 0}%` }]} />

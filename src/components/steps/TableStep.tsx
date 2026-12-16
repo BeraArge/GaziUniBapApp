@@ -14,19 +14,16 @@ function colWidth(index: number) {
 }
 
 export default function TableStep({step}: {step: TableStepType}) {
-  return (
-    <View style={styles.wrap}>
-      <Text style={styles.title}>{step.title}</Text>
-
-      <Card style={styles.tableCard}>
-        <ScrollView horizontal showsHorizontalScrollIndicator>
+  const compact = step.columns.length <= 2;
+  const cellWidth = (i: number) => compact ? {flex: 1, minWidth: 0} : {width: colWidth(i)};
+  const table = (
           <View>
             {/* Başlık satırı */}
             <View style={[styles.row, styles.headerRow]}>
               {step.columns.map((col, i) => (
                 <Text
                   key={i}
-                  style={[styles.cell, styles.headerCell, {width: colWidth(i)}]}>
+                  style={[styles.cell, styles.headerCell, cellWidth(i)]}>
                   {col}
                 </Text>
               ))}
@@ -41,7 +38,7 @@ export default function TableStep({step}: {step: TableStepType}) {
                     key={c}
                     style={[
                       styles.cell,
-                      {width: colWidth(c)},
+                      cellWidth(c),
                       c === 0 && styles.firstCell,
                     ]}>
                     {cell}
@@ -50,11 +47,16 @@ export default function TableStep({step}: {step: TableStepType}) {
               </View>
             ))}
           </View>
-        </ScrollView>
+  );
+  return (
+    <View style={styles.wrap}>
+      <Text style={styles.title}>{step.title}</Text>
+      <Card style={styles.tableCard}>
+        {compact ? table : <ScrollView horizontal showsHorizontalScrollIndicator>{table}</ScrollView>}
       </Card>
 
       {step.note ? <Text style={styles.note}>ℹ️  {step.note}</Text> : null}
-      <Text style={styles.scrollHint}>← Tabloyu yana kaydırabilirsiniz →</Text>
+      {!compact && <Text style={styles.scrollHint}>← Tabloyu yana kaydırabilirsiniz →</Text>}
     </View>
   );
 }

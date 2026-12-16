@@ -7,6 +7,15 @@ import {useAuth} from '../../store/useAuth';
 import {colors, spacing} from '../../theme/colors';
 import {AuthScreenProps} from '../../navigation/types';
 
+function formatPhone(digits: string): string {
+  if (digits.length <= 1) return digits;
+  let result = `${digits[0]} (${digits.slice(1, 4)}`;
+  if (digits.length > 4) result += `) ${digits.slice(4, 7)}`;
+  if (digits.length > 7) result += ` ${digits.slice(7, 9)}`;
+  if (digits.length > 9) result += ` ${digits.slice(9, 11)}`;
+  return result;
+}
+
 export default function RegisterScreen({
   navigation,
 }: AuthScreenProps<'Register'>) {
@@ -19,6 +28,10 @@ export default function RegisterScreen({
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
 
+  const onPhoneChange = (text: string) => {
+    setPhone(text.replace(/[^0-9]/g, '').slice(0, 11));
+  };
+
   const onSubmit = async () => {
     if (
       !userName.trim() ||
@@ -29,6 +42,10 @@ export default function RegisterScreen({
       !password
     ) {
       Alert.alert('Eksik bilgi', 'Lütfen tüm alanları doldurun.');
+      return;
+    }
+    if (!/^05[0-9]{9}$/.test(phone)) {
+      Alert.alert('Geçersiz telefon', 'Lütfen 05 ile başlayan 11 haneli cep telefonu numaranızı girin.');
       return;
     }
     if (password.length < 4) {
@@ -115,10 +132,11 @@ export default function RegisterScreen({
       />
       <TextField
         label="Telefon"
-        value={phone}
-        onChangeText={setPhone}
+        value={formatPhone(phone)}
+        onChangeText={onPhoneChange}
+        maxLength={17}
         keyboardType="phone-pad"
-        placeholder="05XXXXXXXXX"
+        placeholder="0 (5XX) XXX XX XX"
       />
       <TextField
         label="Şifre"

@@ -46,7 +46,7 @@ export default function MainStack() {
       <Stack.Screen
         name="Result"
         component={ResultScreen}
-        options={{title: 'Sonuç', headerBackVisible: false}}
+        options={{title: 'Sonuç', headerBackVisible: false, gestureEnabled: false}}
       />
       <Stack.Screen
         name="Debriefing"

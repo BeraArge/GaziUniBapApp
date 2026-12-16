@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import ZoomableVideo from '../ui/ZoomableVideo';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -169,7 +169,6 @@ export default function SceneStep({
   };
 
   return (
-    <Modal visible animationType="fade" presentationStyle="fullScreen">
       <View style={styles.root}>
         {/* Video katmanı (varsa). Soru fazında duraklatılmış arka planda kalır. */}
         {hasVideo && (
@@ -249,7 +248,6 @@ export default function SceneStep({
           </SafeAreaView>
         )}
       </View>
-    </Modal>
   );
 }
 
