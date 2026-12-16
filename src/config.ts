@@ -8,4 +8,4 @@
 export const API_URL = 'https://guvensim.com';
 
 // Geçici test modu: yayın öncesi false yapın.
-export const DEV_TEST_MODE = true;
+export const DEV_TEST_MODE = false;
